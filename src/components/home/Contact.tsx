@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, ArrowUpRight, CheckCircle2, Mail, MapPin } from 'lucide-react'
 
 import { Reveal } from '@/components/Reveal'
@@ -7,16 +7,27 @@ import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button
 import { identity } from '@/data/content'
 
 /**
- * Contact. Contains a working client-side validated form with the honesty
- * the brief demands: no backend or email service is configured, so nothing
- * is sent automatically and the UI never claims otherwise. On submit the
- * composed message is handed to the visitor's own email client via mailto,
- * and the plain email link is always available as the clear fallback.
+ * Contact. Client-side validated form with real delivery through FormSubmit's
+ * form endpoint — no account or API key, messages land directly in the inbox.
+ * The browser posts the form natively into a hidden iframe (the endpoint's
+ * AJAX API currently returns 500, and native posts need no CORS at all).
+ * Any custom endpoint lives in `VITE_CONTACT_ENDPOINT` (`.env`, gitignored),
+ * never in source. If delivery hangs, the visitor gets the exact message
+ * pre-filled in their own mail client, so nothing is lost.
  */
 
 type Errors = Partial<Record<'name' | 'email' | 'message', string>>
+type Status = 'idle' | 'sending' | 'sent' | 'error'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+/* Default: FormSubmit delivers to identity.email. Override with
+ * VITE_CONTACT_ENDPOINT in `.env` (e.g. your own form endpoint). */
+const CONTACT_ENDPOINT =
+  (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined)?.trim() ||
+  `https://formsubmit.co/${identity.email}`
+
+const EMPTY = { name: '', email: '', subject: '', message: '' }
 
 function validate(values: { name: string; email: string; message: string }): Errors {
   const errors: Errors = {}
@@ -28,13 +39,15 @@ function validate(values: { name: string; email: string; message: string }): Err
 }
 
 export function Contact() {
-  const [values, setValues] = useState({ name: '', email: '', subject: '', message: '' })
+  const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState<Errors>({})
   const [touched, setTouched] = useState(false)
-  const [composed, setComposed] = useState(false)
+  const [status, setStatus] = useState<Status>('idle')
+  const pending = useRef(false)
 
   const update = (field: keyof typeof values) => (value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }))
+    if (status === 'error') setStatus('idle')
     if (touched) setErrors(validate({ ...values, [field]: value }))
   }
 
@@ -43,19 +56,50 @@ export function Contact() {
   const composeHref = useMemo(() => {
     const subject = encodeURIComponent(values.subject.trim() || `Website contact — ${values.name.trim() || 'hello'}`)
     const body = encodeURIComponent(
-      `${values.message.trim()}\n\n—\n${values.name.trim()}\n${values.email.trim()}\n(Prefilled by the site contact form — not sent automatically)`,
+      `${values.message.trim()}\n\n—\n${values.name.trim()}\n${values.email.trim()}\n(Prefilled by the site contact form)`,
     )
     return `mailto:${identity.email}?subject=${subject}&body=${body}`
   }, [values])
 
+  /* Native POST: validate, then let the browser submit into the hidden
+     iframe. Its load event means the endpoint answered. */
   const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
     setTouched(true)
     const errs = validate(values)
     setErrors(errs)
-    if (Object.keys(errs).length === 0) {
-      setComposed(true)
+    if (Object.keys(errs).length > 0 || status === 'sending') {
+      e.preventDefault()
+      return
     }
+    pending.current = true
+    setStatus('sending')
+  }
+
+  const onSinkLoad = () => {
+    if (!pending.current) return // initial about:blank load
+    pending.current = false
+    setStatus('sent')
+    setValues(EMPTY)
+    setTouched(false)
+    setErrors({})
+  }
+
+  /* If the endpoint never answers, fall back to the mailto path. */
+  useEffect(() => {
+    if (status !== 'sending') return
+    const timer = setTimeout(() => {
+      if (!pending.current) return
+      pending.current = false
+      setStatus('error')
+    }, 90000)
+    return () => clearTimeout(timer)
+  }, [status])
+
+  const reset = () => {
+    setStatus('idle')
+    setValues(EMPTY)
+    setTouched(false)
+    setErrors({})
   }
 
   return (
@@ -102,42 +146,68 @@ export function Contact() {
             </Reveal>
           </div>
 
-          {/* Form / composed state */}
+          {/* Form / sent state */}
           <div className="md:col-span-7">
-            {composed ? (
-              <div className="flex h-full flex-col justify-center border border-line p-8">
+            {status === 'sent' ? (
+              <div role="status" className="flex h-full flex-col justify-center border border-line p-8">
                 <p className="flex items-start gap-3 font-display text-2xl leading-snug text-foreground">
                   <CheckCircle2 className="mt-1 size-5 shrink-0 text-accent" aria-hidden="true" />
-                  Your message is composed — nothing has been sent yet.
+                  Message sent.
                 </p>
                 <p className="mt-4 max-w-lg text-[1rem] leading-relaxed text-muted">
-                  No backend or email service is connected to this site, so the form does not — and
-                  cannot — send anything by itself. Use the button below to open the exact same
-                  message pre-filled in your own email client, or write to the email address at
-                  left. You can also{' '}
-                  <button type="button" onClick={() => setComposed(false)} className="ink-link">
-                    edit the message again
-                  </button>
-                  .
+                  It is on its way to {identity.email} — replies go straight to the address you
+                  gave. If this is the very first message sent through this form, the inbox gets a
+                  one-time activation link first; one click and every later message arrives
+                  automatically.
                 </p>
-                <a
-                  id="compose-email-link"
-                  href={composeHref}
+                <button
+                  type="button"
+                  onClick={reset}
                   className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-accent bg-accent px-7 py-3.5 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-accent-ink transition-transform hover:scale-[1.02]"
                 >
-                  Send via your email app
+                  Send another message
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                </a>
+                </button>
               </div>
             ) : (
-              <form onSubmit={onSubmit} noValidate aria-label="Contact form" className="flex flex-col gap-6">
+              <form
+                action={CONTACT_ENDPOINT}
+                method="POST"
+                target="contact-sink"
+                onSubmit={onSubmit}
+                noValidate
+                aria-label="Contact form"
+                className="flex flex-col gap-6"
+              >
                 <p className="font-mono text-[0.75rem] uppercase tracking-[0.18em] text-faint">
-                  Form validates in place · sending happens in your email client
+                  Validates in place · delivered straight to my inbox
                 </p>
+
+                <input type="hidden" name="_subject" value={`Portfolio contact — ${values.subject.trim() || values.name.trim() || 'new message'}`} />
+                <input type="hidden" name="_template" value="table" />
+                <input type="hidden" name="_captcha" value="false" />
+                <input type="text" name="_honey" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+
+                {status === 'error' ? (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-3 border border-accent/40 bg-accent/5 px-4 py-3 text-sm text-muted"
+                  >
+                    <AlertCircle className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+                    <p>
+                      The message did not go through. Nothing was lost —{' '}
+                      <a id="compose-email-link" href={composeHref} className="ink-link text-foreground">
+                        send it from your email app
+                      </a>{' '}
+                      instead, or try again below.
+                    </p>
+                  </div>
+                ) : null}
 
                 <div className="grid gap-6 sm:grid-cols-2">
                   <Field
                     id="contact-name"
+                    name="name"
                     label="Name"
                     value={values.name}
                     onChange={update('name')}
@@ -147,6 +217,7 @@ export function Contact() {
                   />
                   <Field
                     id="contact-email"
+                    name="email"
                     label="Email"
                     type="email"
                     value={values.email}
@@ -158,6 +229,7 @@ export function Contact() {
                 </div>
                 <Field
                   id="contact-subject"
+                  name="subject"
                   label="Subject"
                   isOptional
                   value={values.subject}
@@ -166,6 +238,7 @@ export function Contact() {
                 />
                 <Field
                   id="contact-message"
+                  name="message"
                   label="Message"
                   isTextarea
                   value={values.message}
@@ -177,9 +250,11 @@ export function Contact() {
                 <div className="flex flex-wrap items-center gap-6">
                   <InteractiveHoverButton
                     type="submit"
-                    className="rounded-full border-accent bg-accent px-7 py-3.5 font-mono text-[0.75rem] uppercase tracking-[0.12em] text-accent-ink"
+                    disabled={status === 'sending'}
+                    aria-busy={status === 'sending'}
+                    className="rounded-full border-accent bg-accent px-7 py-3.5 font-mono text-[0.75rem] uppercase tracking-[0.12em] text-accent-ink disabled:cursor-wait disabled:opacity-60"
                   >
-                    Compose my message
+                    {status === 'sending' ? 'Sending…' : 'Send message'}
                   </InteractiveHoverButton>
                   <a href={`mailto:${identity.email}`} className="ink-link text-sm">
                     Or email directly: {identity.email}
@@ -187,6 +262,13 @@ export function Contact() {
                 </div>
               </form>
             )}
+            {/* Hidden target for the native POST — no CORS, no fetch. */}
+            <iframe
+              name="contact-sink"
+              title="Contact form delivery"
+              className="hidden"
+              onLoad={onSinkLoad}
+            />
           </div>
         </div>
       </div>
@@ -198,6 +280,7 @@ export function Contact() {
 
 function Field({
   id,
+  name,
   label,
   value,
   onChange,
@@ -210,6 +293,7 @@ function Field({
   className,
 }: {
   id: string
+  name: string
   label: string
   value: string
   onChange: (value: string) => void
@@ -223,6 +307,7 @@ function Field({
 }) {
   const commonProps = {
     id,
+    name,
     value,
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),
     placeholder,

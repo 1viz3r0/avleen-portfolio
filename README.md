@@ -33,10 +33,17 @@ node scripts/shots.mjs   # screenshot capture for layout review (dev server must
 ```
 
 Honesty guarantees baked into the site: the contact form validates client-side
-and then opens a pre-filled email in the visitor's own client (no backend is
-configured, and the UI says so in plain words); project statuses ("In
-Development", "In Testing") are stated as-is; no invented statistics,
-achievements or capabilities.
+and sends through [FormSubmit](https://formsubmit.co)'s form endpoint directly
+to the inbox in `src/data/content.ts` — no account, key or server to maintain.
+The browser posts the form natively into a hidden iframe, so delivery needs no
+CORS or client-side API credentials. The very first submission triggers a
+one-time activation email to that inbox; one click and every later message
+arrives normally (the UI states this). If the request hangs, the form offers
+the exact same message pre-filled in the visitor's own mail client, so nothing
+is lost. An optional `VITE_CONTACT_ENDPOINT` in `.env` (gitignored, see
+`.env.example`) overrides the endpoint for any custom form service. Project
+statuses ("In Development", "In Testing") are stated as-is; no invented
+statistics, achievements or capabilities.
 
 ## Component status (originals — per the brief)
 

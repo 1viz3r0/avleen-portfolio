@@ -200,12 +200,31 @@ async function main() {
       await p.close()
     }),
 
-    test('contact form: validation, honesty state, mailto fallback', async () => {
-      const p = await wirePage(await newPage())
+    test('contact form: validates and delivers through the form endpoint', async () => {
+      const p = await newPage()
+      let payload = null
+      await p.setRequestInterception(true)
+      p.on('request', (req) => {
+        if (!req.url().includes('formsubmit.co')) return req.continue()
+        if (req.method() === 'POST') {
+          payload = Object.fromEntries(new URLSearchParams(req.postData() || ''))
+        }
+        // Native form post lands in the hidden iframe; any HTML response
+        // means the endpoint answered, which is all the UI needs.
+        req.respond({
+          status: 200,
+          contentType: 'text/html',
+          body: '<!doctype html><title>FormSubmit</title><p>Thank you</p>',
+        })
+      })
+      await wirePage(p)
       await p.evaluate(() => document.querySelector('#contact')?.scrollIntoView({ behavior: 'instant' }))
       await sleep(500)
       const form = await p.$('form[aria-label="Contact form"]')
       assert.ok(form, 'contact form missing')
+      const action = await p.$eval('form[aria-label="Contact form"]', (f) => f.getAttribute('action'))
+      assert.ok(action?.includes('formsubmit.co/singhiodine@gmail.com'), `unexpected form action: ${action}`)
+
       await p.click('form[aria-label="Contact form"] button[type="submit"]')
       await p.waitForFunction(() => document.querySelectorAll('[id$="-error"]').length >= 3)
       const errs = await p.evaluate(() => document.querySelectorAll('[id$="-error"]').length)
@@ -213,11 +232,17 @@ async function main() {
 
       await p.type('#contact-name', 'Test Person')
       await p.type('#contact-email', 'test@example.com')
+      await p.type('#contact-subject', 'Security research')
       await p.type('#contact-message', 'Hello Avleen, this is a validation test message that is easily long enough.')
       await p.click('form[aria-label="Contact form"] button[type="submit"]')
-      await p.waitForFunction(() => document.body.innerText.includes('nothing has been sent yet'))
-      const mailto = (await p.evaluate(() => document.querySelector('#compose-email-link')?.getAttribute('href')) ?? '')
-      assert.ok(decodeURIComponent(mailto).includes('Test Person'), 'mailto missing submitted name')
+
+      await p.waitForFunction(() => document.body.innerText.includes('Message sent.'))
+      assert.ok(payload, 'no form post reached the contact endpoint')
+      assert.equal(payload.name, 'Test Person')
+      assert.equal(payload.email, 'test@example.com')
+      assert.equal(payload.subject, 'Security research')
+      assert.ok(payload.message.includes('validation test message'))
+      assert.ok(payload._subject.includes('Security research'), `_subject was "${payload._subject}"`)
       await p.close()
     }),
 
