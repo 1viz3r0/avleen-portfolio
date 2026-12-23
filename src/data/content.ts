@@ -124,6 +124,19 @@ export const experience = [
     ],
   },
   {
+    role: 'Cybersecurity Intern',
+    company: 'Codevirus Security Pvt. Ltd.',
+    location: 'Lucknow · On-site',
+    period: 'Dec 2025 – May 2026',
+    lede: 'Security operations across live projects, risk and reporting.',
+    points: [
+      'Worked on live, real-time cybersecurity projects and day-to-day security operations.',
+      'Identified, assessed and managed security risks aligned with business objectives.',
+      'Prepared data-driven security reports highlighting trends, patterns and risk predictions for management.',
+      'Assisted with cybersecurity training and collaborated with web teams on secure implementation.',
+    ],
+  },
+  {
     role: 'Networking Intern — SecOps',
     company: 'Code Virus Cybersecurity',
     location: 'Lucknow, India',
