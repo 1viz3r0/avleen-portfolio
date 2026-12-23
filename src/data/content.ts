@@ -116,24 +116,22 @@ export const experience = [
     role: 'Cybersecurity Instructor',
     company: 'Hackademic Private Limited',
     location: 'Dehradun, India',
-    period: '2026',
-    lede: 'Teaching security fundamentals the practical way.',
+    period: 'Sep – Oct 2026',
+    lede: 'Hands-on cybersecurity instruction and practical lab mentorship.',
     points: [
-      'Delivered hands-on training in Linux, networking and security tools.',
-      'Designed practical exercises, demonstrations and assessments.',
+      'Taught core cybersecurity concepts, network security, and ethical hacking fundamentals.',
+      'Guided students through practical labs, real-world attack/defense workflows, and security tools.',
     ],
   },
   {
     role: 'Cybersecurity Intern',
     company: 'Codevirus Security Pvt. Ltd.',
     location: 'Lucknow · On-site',
-    period: 'Dec 2025 – May 2026',
-    lede: 'Security operations across live projects, risk and reporting.',
+    period: "Dec '25 – May '26",
+    lede: 'Live security operations, risk assessment and reporting.',
     points: [
-      'Worked on live, real-time cybersecurity projects and day-to-day security operations.',
-      'Identified, assessed and managed security risks aligned with business objectives.',
-      'Prepared data-driven security reports highlighting trends, patterns and risk predictions for management.',
-      'Assisted with cybersecurity training and collaborated with web teams on secure implementation.',
+      'Handled live cybersecurity projects, daily security operations, and risk assessments.',
+      'Built management reports on threat trends and supported security training.',
     ],
   },
   {
@@ -145,7 +143,6 @@ export const experience = [
     points: [
       'Analyzed network traffic and packets using Wireshark.',
       'Configured firewall policies, network segmentation and VPN controls.',
-      'Built SOC-style detection dashboards in Splunk and ELK.',
     ],
   },
 ] as const

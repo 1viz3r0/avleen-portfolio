@@ -24,14 +24,14 @@ export function Experience() {
             className="grid gap-6 border-t border-line py-10 first:border-t-0 md:grid-cols-12 md:gap-10"
           >
             {/* Left rail: period */}
-            <div className="md:col-span-2">
-              <span className="font-display text-4xl leading-none text-faint sm:text-5xl">
+            <div className="md:col-span-3">
+              <span className="block text-balance font-display text-2xl leading-[1.15] text-faint sm:text-3xl">
                 {role.period}
               </span>
             </div>
 
             {/* Role */}
-            <div className="md:col-span-5">
+            <div className="md:col-span-4">
               <h3 className="font-display text-2xl leading-tight text-foreground sm:text-3xl">
                 {role.role}
               </h3>
