@@ -204,13 +204,13 @@ export const education = [
  * Projects                                                            *
  * ------------------------------------------------------------------ */
 
-export type ProjectSlug = 'netoze' | 'one-go'
+export type ProjectSlug = 'netoze' | 'one-go' | 'pimpo'
 
 export interface Project {
   slug: ProjectSlug
   name: string
   legalName: string
-  status: 'In Development' | 'In Testing'
+  status: 'In Development' | 'In Testing' | 'Released'
   short: string
   logo: string
   detail: {
@@ -281,6 +281,38 @@ export const projects: Project[] = [
         'At an overview level: a URL is parsed and validated for structural soundness, then evaluated for indicators commonly associated with malicious links. The result is returned as a structured outcome that a person or an automated workflow can act on. Implementation internals stay private while the engine is being validated.',
       currentContext:
         'One-Go is in testing. Behaviour may be refined as results are compared against real cases; use in production is not recommended or claimed at this stage.',
+    },
+  },
+  {
+    slug: 'pimpo',
+    name: 'Pimpo',
+    legalName: 'Pimpo',
+    status: 'Released',
+    short:
+      'A privacy-first hyperlocal social app for neighbourhoods and close friends — live radar, chats, synced music rooms, HD calls and privacy controls.',
+    logo: 'https://raw.githubusercontent.com/1viz3r0/pimpo/v1.0.0/assets/images/pimpo_logo.jpg',
+    detail: {
+      purpose:
+        'Pimpo is a privacy-first social app for the neighbourhood and close friends: live social radar, private chats and hangouts, synced music rooms, HD calling and personal customisation in one place.',
+      problem:
+        'Close-friends socialising is spread across group chats, calls, music apps and discovery tools, while location-based features often trade away privacy for visibility. Pimpo gathers those interactions into a single app and keeps privacy controls next to the features that use them.',
+      intendedUsers: [
+        'People who want to stay close to nearby friends and their neighbourhood.',
+        'Close-knit groups sharing chats, hangouts, music and calls.',
+        'Privacy-conscious Android users who want controls such as hidden chats and biometric app lock.',
+      ],
+      capabilities: [
+        'Live Social Radar with nearby alerts and Fuzzy/Ghost privacy controls',
+        'Shake-to-Connect, Walk Me Home safety tools and QR invites',
+        'Direct messages, Flash Stories, Vibe Notes and Hidden Chats',
+        'Synced Chill Rooms, shared playlists and offline music downloads',
+        'Audio, video and group calls with screen sharing and floating reactions',
+        'Biometric app lock and home screen widget',
+      ],
+      operation:
+        'At an overview level, Pimpo brings together a nearby radar, close-friends messaging, hangouts, synced music rooms and calls, with privacy controls attached to each. The Android app is built with Flutter and Dart; implementation details are left to its public repository and release notes.',
+      currentContext:
+        'Pimpo v1.0.0 is released for Android through GitHub Releases. The capabilities above follow the v1.0.0 README; Android is the only release channel listed.',
     },
   },
 ]
