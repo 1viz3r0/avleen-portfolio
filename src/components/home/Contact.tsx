@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertCircle, ArrowUpRight, CheckCircle2, Mail, MapPin } from 'lucide-react'
+import { AlertCircle, ArrowUpRight, CheckCircle2, Mail, MapPin, Phone } from 'lucide-react'
 
 import { Reveal } from '@/components/Reveal'
 import { SectionHeading } from '@/components/SectionHeading'
 import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button'
-import { identity } from '@/data/content'
+import { identity, links } from '@/data/content'
 
 /**
  * Contact. Client-side validated form with real delivery through FormSubmit's
@@ -124,6 +124,17 @@ export function Contact() {
                   <span className="eyebrow block text-faint">Email</span>
                   <a href={`mailto:${identity.email}`} className="ink-link mt-1 inline-block break-all text-sm">
                     {identity.email}
+                  </a>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-accent">
+                  <Phone className="size-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="eyebrow block text-faint">Phone</span>
+                  <a href={links.phone.href} className="ink-link mt-1 inline-block text-sm">
+                    {identity.phone}
                   </a>
                 </div>
               </div>

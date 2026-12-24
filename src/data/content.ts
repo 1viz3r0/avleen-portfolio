@@ -9,11 +9,12 @@ import oneGoLogo from '@/assets/one-go.png'
 
 export const identity = {
   name: 'Avleen Singh',
-  title: 'Cybersecurity Specialist | Security Researcher',
+  title: 'Cybersecurity (CEH Master v13) · Front-End Developer · Applied AI',
   tagline: 'Understanding systems. Finding weaknesses. Building better security.',
   location: 'Dehradun, India',
   availabilityLine: 'Available for Remote Work | Open to Interesting Technical Projects',
-  email: 'singhiodine@gmail.com',
+  email: 'hawkursingh@gmail.com',
+  phone: '+91 70249 15151',
 } as const
 
 export const hero = {
@@ -22,7 +23,7 @@ export const hero = {
   paragraphs: [
     "I'm a cybersecurity professional working across offensive and defensive security, network security, threat detection and security operations. I focus on understanding how systems behave, identifying vulnerabilities and exploring practical ways to strengthen security.",
     "I'm currently expanding my knowledge in malware analysis, studying how malicious software works, how it behaves and how it can be detected and investigated.",
-    "Alongside my security work, I build tools and software to support security-focused ideas and experiments.",
+    "Alongside my security work, I build tools, front-end interfaces and applied AI experiments.",
   ],
   availability: identity.availabilityLine,
 } as const
@@ -45,7 +46,12 @@ export const links = {
   },
   email: {
     label: 'Email',
-    href: 'mailto:singhiodine@gmail.com',
+    href: 'mailto:hawkursingh@gmail.com',
+    external: false,
+  },
+  phone: {
+    label: 'Phone',
+    href: 'tel:+917024915151',
     external: false,
   },
   resume: {
@@ -64,7 +70,7 @@ export const snapshot = [
   {
     index: '02',
     label: 'Professional experience',
-    body: 'Instructor for hands-on Linux, networking and security training; SecOps internship covering traffic analysis, firewall and VPN administration, and SOC-style dashboards in Splunk and ELK.',
+    body: 'Instructor for 60+ students in hands-on Linux, networking and security training; SecOps and cybersecurity internships covering traffic analysis, firewall and VPN administration, and SOC-style dashboards in Splunk and ELK.',
   },
   {
     index: '03',
@@ -74,7 +80,7 @@ export const snapshot = [
   {
     index: '04',
     label: 'Selected projects',
-    body: 'NEToze, a security monitoring and threat-detection platform in development, and One-Go, a URL validation and malicious activity detection engine in testing.',
+    body: 'NEToze, a security monitoring and threat-detection platform in development; One-Go, a URL validation and malicious activity detection engine in testing; and Pimpo, a privacy-first hyperlocal social app released for Android.',
   },
 ] as const
 
@@ -82,7 +88,7 @@ export const about = {
   blocks: [
     {
       heading: 'Professional journey',
-      body: "My path into cybersecurity started with a curiosity about how systems actually behave under pressure. I studied BCA with a specialisation in cybersecurity and networking, and along the way moved into teaching and hands-on security practice — first as a cybersecurity instructor, then through a SecOps internship focused on networking. Working across a classroom and a security-operations context has shaped how I look at problems: understand the fundamentals, reproduce the behaviour, then explain it clearly to someone else.",
+      body: "My path into cybersecurity started with a curiosity about how systems actually behave under pressure. I studied BCA with a specialisation in cybersecurity and networking, and along the way moved into hands-on security practice — through networking and cybersecurity internships, and later as a cybersecurity instructor. Working across classrooms and security-operations contexts has shaped how I look at problems: understand the fundamentals, reproduce the behaviour, then explain it clearly to someone else.",
     },
     {
       heading: 'Cybersecurity interests',
@@ -94,7 +100,7 @@ export const about = {
     },
     {
       heading: 'Engineering and software interests',
-      body: 'Cybersecurity is my primary professional identity; software development is secondary and reinforces it. I build tools that support security-focused ideas and experiments — scripting, automation, small engines that answer one question well. Working code keeps research honest: it either runs or it does not.',
+      body: 'Cybersecurity is my primary professional identity; front-end development and applied AI are complementary practice. I build tools and interfaces that support security-focused ideas and experiments — scripting, automation, small engines that answer one question well. Working code keeps research honest: it either runs or it does not.',
     },
   ],
   currentlyExploring: {
@@ -107,7 +113,7 @@ export const about = {
   },
   beyond: {
     label: 'Beyond cybersecurity',
-    body: 'I help run workshops, technical sessions and CTFs through my work with an ACM student chapter, and I enjoy teaching concepts that people can use immediately. Outside formal study I keep sketching small tools and taking structured security practice apart to understand it better.',
+    body: 'I help run workshops, technical sessions and CTFs for 200+ participants through my work with an ACM student chapter, and I enjoy teaching concepts that people can use immediately. Outside formal study I keep sketching small tools and taking structured security practice apart to understand it better.',
   },
 } as const
 
@@ -119,8 +125,8 @@ export const experience = [
     period: 'Sep – Oct 2026',
     lede: 'Hands-on cybersecurity instruction and practical lab mentorship.',
     points: [
-      'Taught core cybersecurity concepts, network security, and ethical hacking fundamentals.',
-      'Guided students through practical labs, real-world attack/defense workflows, and security tools.',
+      'Taught 60+ students core cybersecurity, Linux and networking through hands-on labs.',
+      'Ran SOC labs and attack–defense demos with real-world security tools.',
     ],
   },
   {
@@ -135,13 +141,13 @@ export const experience = [
     ],
   },
   {
-    role: 'Networking Intern — SecOps',
+    role: 'Networking & SecOps Intern',
     company: 'Code Virus Cybersecurity',
     location: 'Lucknow, India',
-    period: '2025',
+    period: 'May – Aug 2025',
     lede: 'Working where the packets are.',
     points: [
-      'Analyzed network traffic and packets using Wireshark.',
+      'Analyzed live network traffic and packets, and monitored SIEM alerts.',
       'Configured firewall policies, network segmentation and VPN controls.',
     ],
   },
@@ -170,7 +176,7 @@ export const expertise = [
   },
   {
     group: 'Web & AI',
-    items: ['SEO', 'AI-Assisted Development', 'Prompt Engineering'],
+    items: ['React', 'JavaScript', 'SEO', 'AI-Assisted Development', 'Prompt Engineering', 'LLM APIs'],
   },
 ] as const
 
@@ -186,27 +192,17 @@ export const certifications = [
     year: undefined,
   },
   {
-    title: 'ACM Student Chapter Leader',
+    title: 'ACM Student Chapter Leader — workshops, technical sessions & CTFs for 200+ participants',
     issuer: 'ACM',
-    year: undefined,
-  },
-  {
-    title: 'Organized workshops, technical sessions and CTFs for 200+ participants',
-    issuer: undefined,
     year: undefined,
   },
 ] as const
 
 export const education = [
   {
-    degree: 'BCA — Cybersecurity & Networking',
-    institution: "Tula's Institute",
-    period: '2023–2026',
-  },
-  {
-    degree: 'Intermediate (10+2) — Commerce with Mathematics',
-    institution: 'Kendriya Vidyalaya, Ambala Cantt',
-    period: '2021–2023',
+    degree: 'BCA in Cybersecurity & Networking',
+    institution: "Tula's Institute, Dehradun",
+    period: '2023 – 2026',
   },
 ] as const
 

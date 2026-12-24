@@ -78,7 +78,7 @@ export function Hero() {
             <p className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-2 text-muted">
               <span className="text-accent">{identity.location}</span>
               <span aria-hidden="true" className="text-line-strong">·</span>
-              <span>Cybersecurity Specialist | Security Researcher</span>
+              <span>{identity.title}</span>
             </p>
 
             <h1 className="font-display text-[clamp(3.25rem,12.5vw,8.5rem)] leading-[0.9] tracking-[-0.02em] text-foreground">
