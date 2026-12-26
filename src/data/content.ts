@@ -56,7 +56,7 @@ export const links = {
   },
   resume: {
     label: 'Résumé',
-    href: 'https://drive.google.com/file/d/1czSBv4n7oMEUPRJ2nBnQq7sbzV2Ti5r9/view?usp=sharing',
+    href: `${import.meta.env.BASE_URL}AvLeen-ATS.pdf`,
     external: true,
   },
 } as const
